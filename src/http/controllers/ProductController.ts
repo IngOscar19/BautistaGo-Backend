@@ -49,6 +49,17 @@ export const ProductController = {
     }
   },
 
+  async update(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { id } = req.params;
+      const parsed = ProductSchema.partial().parse(req.body);
+      const updated = await facade.updateProduct(id, parsed);
+      res.json(updated);
+    } catch (err) {
+      next(err);
+    }
+  },
+
   async toggleAvailability(req: Request, res: Response, next: NextFunction) {
     try {
       const { id } = req.params;

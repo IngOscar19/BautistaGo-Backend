@@ -112,6 +112,9 @@ productRoutes.post('/', authenticateJwt, requireRole('ADMIN'), asyncHandler(Prod
  */
 productRoutes.get('/:id', asyncHandler(ProductController.getById));
 
+productRoutes.put('/:id', authenticateJwt, requireRole('ADMIN'), asyncHandler(ProductController.update));
+productRoutes.patch('/:id', authenticateJwt, requireRole('ADMIN'), asyncHandler(ProductController.update));
+
 /**
  * @swagger
  * /api/products/{id}/availability:
