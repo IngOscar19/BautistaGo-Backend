@@ -21,9 +21,11 @@ app.use(
     contentSecurityPolicy: false,
   })
 );
-const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:3000,http://localhost:3001,https://bautistago.app')
+const allowedOrigins = (
+  process.env.CORS_ORIGINS || 'http://localhost:3000,http://localhost:3001,https://bautistago.app'
+)
   .split(',')
-  .map((o) => o.trim());
+  .map(o => o.trim());
 
 app.use(
   cors({
