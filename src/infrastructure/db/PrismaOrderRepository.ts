@@ -79,6 +79,8 @@ export class PrismaOrderRepository implements IOrderRepository {
         customerId: order.customerId,
         driverId: order.driverId,
         deliveryAddress: order.deliveryAddress,
+        deliveryLat: order.deliveryLat != null ? new Decimal(order.deliveryLat) : null,
+        deliveryLng: order.deliveryLng != null ? new Decimal(order.deliveryLng) : null,
         status: order.status,
         subtotal: new Decimal(order.subtotal),
         deliveryFee: new Decimal(order.deliveryFee),
@@ -163,7 +165,9 @@ export class PrismaOrderRepository implements IOrderRepository {
       row.driverId,
       row.status as OrderStatus,
       row.createdAt,
-      row.version ?? 0
+      row.version ?? 0,
+      row.deliveryLat != null ? Number(row.deliveryLat) : null,
+      row.deliveryLng != null ? Number(row.deliveryLng) : null
     );
   }
 }

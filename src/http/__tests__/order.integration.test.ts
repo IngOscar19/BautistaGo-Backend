@@ -42,6 +42,8 @@ async function createUser(name: string, role: UserRole): Promise<string> {
 const orderPayload = () => ({
   orderType: 'DELIVERY',
   deliveryAddress: 'Calle Falsa 123, San Miguel de Allende',
+  deliveryLat: 20.91436,
+  deliveryLng: -100.74523,
   items: [
     {
       productId,
@@ -109,9 +111,19 @@ describe('Order (integración)', () => {
     expect(res.body.id).toBeTruthy();
     expect(res.body.orderNumber).toMatch(/^BG-/);
     expect(res.body.status).toBe('PENDING_KITCHEN');
+    expect(res.body.deliveryLat).toBe(20.91436);
+    expect(res.body.deliveryLng).toBe(-100.74523);
     expect(res.body.items).toHaveLength(1);
     expect(res.body.items[0].unitPriceSnapshot).toBe(25.5);
     expect(res.body.items[0].pricingTypeSnapshot).toBe('BY_PIECE');
+
+    const getRes = await request(app)
+      .get(`/api/orders/${res.body.id}`)
+      .set('Authorization', `Bearer ${customerToken}`);
+
+    expect(getRes.status).toBe(200);
+    expect(getRes.body.deliveryLat).toBe(20.91436);
+    expect(getRes.body.deliveryLng).toBe(-100.74523);
   });
 
   it('PATCH /api/orders/:id/status avanza el estado y notifica por WebSocket', async () => {

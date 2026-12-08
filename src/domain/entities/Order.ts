@@ -39,7 +39,9 @@ export class Order {
     public readonly driverId: string | null = null,
     status: OrderStatus = 'PENDING_KITCHEN',
     public readonly createdAt: Date = new Date(),
-    public readonly version: number = 0
+    public readonly version: number = 0,
+    public readonly deliveryLat: number | null = null,
+    public readonly deliveryLng: number | null = null
   ) {
     this._items = items;
     this._state = stateFromStatus(status);
@@ -70,6 +72,8 @@ export class Order {
       orderType: this.orderType,
       customerId: this.customerId,
       deliveryAddress: this.deliveryAddress,
+      deliveryLat: this.deliveryLat,
+      deliveryLng: this.deliveryLng,
       status: this.status,
       items: this._items.map(item => ({
         productId: item.productId,

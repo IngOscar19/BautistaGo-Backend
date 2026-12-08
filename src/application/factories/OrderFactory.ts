@@ -37,7 +37,10 @@ export class OrderFactory {
       total,
       null,
       'PENDING_KITCHEN',
-      new Date()
+      new Date(),
+      0,
+      dto.deliveryLat ?? null,
+      dto.deliveryLng ?? null
     );
   }
 }
