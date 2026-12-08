@@ -11,11 +11,21 @@ import { Order, OrderItem, type OrderStatus, type OrderType } from '../../domain
 import { ConflictError, NotFoundError } from '../../shared/errors/AppError';
 import { prisma } from './prisma.client';
 
+const ORDER_INCLUDE = {
+  items: true,
+  customer: {
+    select: {
+      name: true,
+      phone: true,
+    },
+  },
+} as const;
+
 export class PrismaOrderRepository implements IOrderRepository {
   async findById(id: string): Promise<Order | null> {
     const row = await prisma.order.findUnique({
       where: { id },
-      include: { items: true },
+      include: ORDER_INCLUDE,
     });
     return row ? this.toDomain(row) : null;
   }
@@ -23,7 +33,7 @@ export class PrismaOrderRepository implements IOrderRepository {
   async findByStatus(status: OrderStatus): Promise<Order[]> {
     const rows = await prisma.order.findMany({
       where: { status },
-      include: { items: true },
+      include: ORDER_INCLUDE,
       orderBy: { createdAt: 'asc' },
     });
     return rows.map(r => this.toDomain(r));
@@ -35,7 +45,7 @@ export class PrismaOrderRepository implements IOrderRepository {
       prisma.order.count({ where: { customerId } }),
       prisma.order.findMany({
         where: { customerId },
-        include: { items: true },
+        include: ORDER_INCLUDE,
         skip,
         take: pagination.limit,
         orderBy: { createdAt: 'desc' },
@@ -61,7 +71,7 @@ export class PrismaOrderRepository implements IOrderRepository {
       prisma.order.count({ where }),
       prisma.order.findMany({
         where,
-        include: { items: true },
+        include: ORDER_INCLUDE,
         skip,
         take: pagination.limit,
         orderBy: { createdAt: 'desc' },
@@ -103,7 +113,7 @@ export class PrismaOrderRepository implements IOrderRepository {
           })),
         },
       },
-      include: { items: true },
+      include: ORDER_INCLUDE,
     });
     return this.toDomain(row);
   }
@@ -204,7 +214,9 @@ export class PrismaOrderRepository implements IOrderRepository {
       row.createdAt,
       row.version ?? 0,
       row.deliveryLat != null ? Number(row.deliveryLat) : null,
-      row.deliveryLng != null ? Number(row.deliveryLng) : null
+      row.deliveryLng != null ? Number(row.deliveryLng) : null,
+      row.customer?.name ?? null,
+      row.customer?.phone ?? null
     );
   }
 }

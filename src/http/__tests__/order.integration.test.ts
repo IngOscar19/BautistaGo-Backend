@@ -25,7 +25,7 @@ function signToken(id: string, email: string, role: UserRole): string {
   return jwt.sign({ id, email, role }, jwtSecret, { expiresIn: '1h' });
 }
 
-async function createUser(name: string, role: UserRole): Promise<string> {
+async function createUser(name: string, role: UserRole, phone?: string): Promise<string> {
   const email = `test.order.${name}.${suffix}@bautistago.mx`;
   const user = await prisma.user.create({
     data: {
@@ -33,6 +33,7 @@ async function createUser(name: string, role: UserRole): Promise<string> {
       email,
       passwordHash: 'not-used-in-tests',
       role,
+      phone,
     },
   });
   userIds.push(user.id);
@@ -68,7 +69,7 @@ async function createOrder(): Promise<{ id: string }> {
 
 describe('Order (integración)', () => {
   beforeAll(async () => {
-    customerId = await createUser('customer', 'CUSTOMER');
+    customerId = await createUser('customer', 'CUSTOMER', '4151234567');
     const kitchenId = await createUser('kitchen', 'KITCHEN_OPERATOR');
     const adminId = await createUser('admin', 'ADMIN');
     driverUserId = await createUser('driver', 'DELIVERY_DRIVER');
@@ -122,6 +123,8 @@ describe('Order (integración)', () => {
     expect(getRes.status).toBe(200);
     expect(getRes.body.deliveryLat).toBe(20.91436);
     expect(getRes.body.deliveryLng).toBe(-100.74523);
+    expect(getRes.body.customerName).toBe('customer');
+    expect(getRes.body.customerPhone).toBe('4151234567');
   });
 
   it('PATCH /api/orders/:id/status avanza el estado y notifica por WebSocket', async () => {
@@ -161,13 +164,13 @@ describe('Order (integración)', () => {
     expect(res.body.status).toBe('CANCELLED');
   });
 
-  it('POST /api/orders/:id/cancel respeta las reglas de estado (no cancela en reparto)', async () => {
+  it('POST /api/orders/:id/cancel respeta las reglas de estado (no cancela entregado)', async () => {
     const order = await prisma.order.create({
       data: {
         orderNumber: `BG-G${Date.now().toString().slice(-10)}`,
         orderType: 'DELIVERY',
         customerId,
-        status: 'OUT_FOR_DELIVERY',
+        status: 'DELIVERED',
         subtotal: 25.5,
         total: 25.5,
         items: {
@@ -190,7 +193,7 @@ describe('Order (integración)', () => {
       .send({});
 
     expect(res.status).toBe(400);
-    expect(res.body.error).toBe('No se puede cancelar un pedido en reparto');
+    expect(res.body.error).toBe('Pedido ya entregado');
   });
 
   it('GET /api/orders permite filtros/paginación solo a roles autorizados', async () => {

@@ -41,7 +41,9 @@ export class Order {
     public readonly createdAt: Date = new Date(),
     public readonly version: number = 0,
     public readonly deliveryLat: number | null = null,
-    public readonly deliveryLng: number | null = null
+    public readonly deliveryLng: number | null = null,
+    public readonly customerName: string | null = null,
+    public readonly customerPhone: string | null = null
   ) {
     this._items = items;
     this._state = stateFromStatus(status);
@@ -71,6 +73,8 @@ export class Order {
       orderNumber: this.orderNumber,
       orderType: this.orderType,
       customerId: this.customerId,
+      customerName: this.customerName,
+      customerPhone: this.customerPhone,
       deliveryAddress: this.deliveryAddress,
       deliveryLat: this.deliveryLat,
       deliveryLng: this.deliveryLng,
