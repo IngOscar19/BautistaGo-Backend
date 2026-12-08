@@ -117,9 +117,7 @@ describe('Order (integración)', () => {
     expect(res.body.items[0].unitPriceSnapshot).toBe(25.5);
     expect(res.body.items[0].pricingTypeSnapshot).toBe('BY_PIECE');
 
-    const getRes = await request(app)
-      .get(`/api/orders/${res.body.id}`)
-      .set('Authorization', `Bearer ${customerToken}`);
+    const getRes = await request(app).get(`/api/orders/${res.body.id}`).set('Authorization', `Bearer ${customerToken}`);
 
     expect(getRes.status).toBe(200);
     expect(getRes.body.deliveryLat).toBe(20.91436);
