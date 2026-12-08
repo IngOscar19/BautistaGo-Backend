@@ -40,11 +40,11 @@ describe('OrderState', () => {
     expect(order.status).toBe('CANCELLED');
   });
 
-  it('prohíbe cancelar un pedido en OUT_FOR_DELIVERY', () => {
+  it('permite cancelar un pedido en OUT_FOR_DELIVERY (entrega fallida)', () => {
     const order = buildOrder('OUT_FOR_DELIVERY');
 
-    expect(() => order.cancel()).toThrow('No se puede cancelar un pedido en reparto');
-    expect(order.status).toBe('OUT_FOR_DELIVERY');
+    order.cancel();
+    expect(order.status).toBe('CANCELLED');
   });
 
   it('impide transiciones posteriores desde DELIVERED', () => {

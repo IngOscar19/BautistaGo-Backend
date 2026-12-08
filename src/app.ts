@@ -8,6 +8,7 @@ import { orderRoutes } from './http/routes/order.routes';
 import { productRoutes } from './http/routes/product.routes';
 import { userRoutes } from './http/routes/user.routes';
 import { analyticsRoutes } from './http/routes/analytics.routes';
+import { driverRoutes } from './http/routes/driver.routes';
 import { globalErrorHandler } from './http/middlewares/errorHandler';
 import { requestLogger } from './http/middlewares/requestLogger';
 import swaggerUi from 'swagger-ui-express';
@@ -61,6 +62,7 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api/drivers', driverRoutes);
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });

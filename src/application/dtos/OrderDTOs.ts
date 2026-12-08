@@ -11,6 +11,8 @@ const OrderStatusSchema = z.enum([
 
 export const AdvanceOrderStatusSchema = z.object({
   customerFcmToken: z.string().trim().min(1).optional(),
+  /** Efectivo recibido por el repartidor al entregar (pago contra entrega). */
+  receivedCash: z.coerce.number().nonnegative().optional(),
 });
 
 export const AssignDriverSchema = z.object({
@@ -19,6 +21,7 @@ export const AssignDriverSchema = z.object({
 
 export const CancelOrderSchema = z.object({
   reason: z.string().trim().max(500).optional(),
+  notes: z.string().trim().max(1000).optional(),
 });
 
 export const ListOrdersQuerySchema = z.object({
