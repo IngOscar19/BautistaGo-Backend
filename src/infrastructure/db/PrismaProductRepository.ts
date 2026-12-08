@@ -30,6 +30,7 @@ export class PrismaProductRepository implements IProductRepository {
         id: product.id,
         name: product.name,
         description: product.description,
+        category: product.category || null,
         basePrice: new Decimal(product.price),
         pricingType: product.pricingType,
         imageUrl: product.imageUrl,
@@ -45,6 +46,7 @@ export class PrismaProductRepository implements IProductRepository {
       data: {
         name: product.name,
         description: product.description,
+        category: product.category || null,
         basePrice: new Decimal(product.price),
         pricingType: product.pricingType,
         imageUrl: product.imageUrl,
@@ -69,7 +71,7 @@ export class PrismaProductRepository implements IProductRepository {
       row.description ?? '',
       Number(row.basePrice),
       row.pricingType as PricingType,
-      '',
+      row.category ?? '',
       row.imageUrl,
       row.isAvailable,
       row.deletedAt

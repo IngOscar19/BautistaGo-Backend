@@ -35,7 +35,19 @@ export const AnalyticsController = {
         }),
       ]);
 
+      // Tiempo Cazo-Entrega: minutos promedio entre la creación del pedido y su entrega.
+      // Un pedido DELIVERED ya no se modifica, por lo que updated_at = momento de entrega.
+      const deliveryTimeRows = await prisma.$queryRaw<Array<{ avg_minutes: number | null }>>`
+        SELECT AVG(EXTRACT(EPOCH FROM (updated_at - created_at)) / 60)::float AS avg_minutes
+        FROM orders
+        WHERE status = 'DELIVERED'
+          AND order_type = 'DELIVERY'
+          AND created_at BETWEEN ${start} AND ${end}
+      `;
+      const avgMinutes = deliveryTimeRows[0]?.avg_minutes;
+
       res.json({
+        avgDeliveryMinutes: avgMinutes != null ? Number(avgMinutes.toFixed(1)) : null,
         totalSales: Number(salesAgg._sum.total ?? 0),
         averageTicket: Number(Number(salesAgg._avg.total ?? 0).toFixed(2)),
         totalOrders,

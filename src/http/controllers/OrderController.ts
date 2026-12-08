@@ -81,14 +81,17 @@ export const OrderController = {
     }
   },
 
-  async advanceStatus(req: Request, res: Response, next: NextFunction) {
+  async advanceStatus(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const { id } = req.params;
       const parsed = AdvanceOrderStatusSchema.parse(req.body ?? {});
-      const customerFcmToken = parsed.customerFcmToken;
 
       const facade = getFacade();
-      const updated = await facade.advanceStatus(id, customerFcmToken);
+      const updated = await facade.advanceStatus(id, {
+        customerFcmToken: parsed.customerFcmToken,
+        receivedCash: parsed.receivedCash,
+        actor: req.user ? { id: req.user.id, role: req.user.role } : undefined,
+      });
       res.json(updated);
     } catch (err) {
       next(err);
@@ -109,13 +112,18 @@ export const OrderController = {
     }
   },
 
-  async cancel(req: Request, res: Response, next: NextFunction) {
+  async cancel(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const { id } = req.params;
-      CancelOrderSchema.parse(req.body ?? {});
+      const { reason, notes } = CancelOrderSchema.parse(req.body ?? {});
+      const fullReason = [reason, notes].filter(Boolean).join(' — ') || undefined;
 
       const facade = getFacade();
-      const cancelled = await facade.cancelOrder(id);
+      const cancelled = await facade.cancelOrder(
+        id,
+        req.user ? { id: req.user.id, role: req.user.role } : undefined,
+        fullReason
+      );
       res.json(cancelled);
     } catch (err) {
       next(err);

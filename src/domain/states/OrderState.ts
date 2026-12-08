@@ -50,8 +50,9 @@ export class OutForDeliveryState implements IOrderStatusState {
   next(_o: Order): IOrderStatusState {
     return new DeliveredState();
   }
+  // Entrega fallida: el repartidor retorna la mercancía a la sucursal
   cancel(_o: Order): IOrderStatusState {
-    throw new BadRequestError('No se puede cancelar un pedido en reparto');
+    return new CancelledState();
   }
 }
 

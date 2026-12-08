@@ -25,4 +25,22 @@ export interface IOrderRepository {
   save(order: Order): Promise<Order>;
   updateStatus(id: string, status: OrderStatus, expectedVersion?: number): Promise<void>;
   assignDriver(orderId: string, driverId: string): Promise<void>;
+  /** Libera al repartidor de su pedido actual (al entregar o cancelar). */
+  releaseDriver(driverId: string): Promise<void>;
+  /** Registra el cobro en efectivo contra entrega. */
+  recordCashPayment(payment: CashPaymentRecord): Promise<void>;
+  /** Cliente y repartidor vinculados a un pedido (para autorizar salas WebSocket). */
+  findParticipants(orderId: string): Promise<OrderParticipants | null>;
+}
+
+export interface OrderParticipants {
+  customerId: string | null;
+  driverId: string | null;
+}
+
+export interface CashPaymentRecord {
+  orderId: string;
+  amount: number;
+  amountTendered: number;
+  changeDue: number;
 }

@@ -4,6 +4,7 @@ import admin from 'firebase-admin';
 import { app } from './app';
 import { TelemetryGateway } from './http/gateways/TelemetryGateway';
 import { prisma } from './infrastructure/db/prisma.client';
+import { PrismaOrderRepository } from './infrastructure/db/PrismaOrderRepository';
 import { io } from './infrastructure/websockets/io';
 
 if (process.env.FIREBASE_PROJECT_ID && process.env.FIREBASE_PRIVATE_KEY) {
@@ -19,7 +20,8 @@ if (process.env.FIREBASE_PROJECT_ID && process.env.FIREBASE_PRIVATE_KEY) {
 const httpServer = http.createServer(app);
 io.attach(httpServer);
 
-new TelemetryGateway(io);
+const orderRepository = new PrismaOrderRepository();
+new TelemetryGateway(io, orderId => orderRepository.findParticipants(orderId));
 
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
   console.error('FATAL: JWT_SECRET no está configurado o es menor a 32 caracteres. Deteniendo servidor.');

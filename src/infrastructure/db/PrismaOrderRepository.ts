@@ -1,5 +1,12 @@
 import { Decimal } from '@prisma/client/runtime/library';
-import type { IOrderRepository, OrderFilters, PaginationParams, PaginatedResult } from '../../domain/interfaces';
+import type {
+  CashPaymentRecord,
+  OrderParticipants,
+  IOrderRepository,
+  OrderFilters,
+  PaginationParams,
+  PaginatedResult,
+} from '../../domain/interfaces';
 import { Order, OrderItem, type OrderStatus, type OrderType } from '../../domain/entities/Order';
 import { ConflictError, NotFoundError } from '../../shared/errors/AppError';
 import { prisma } from './prisma.client';
@@ -138,6 +145,36 @@ export class PrismaOrderRepository implements IOrderRepository {
         data: { currentOrderId: orderId, isAvailable: false },
       }),
     ]);
+  }
+
+  async releaseDriver(driverId: string): Promise<void> {
+    await prisma.deliveryDriver.updateMany({
+      where: { userId: driverId },
+      data: { currentOrderId: null, isAvailable: true },
+    });
+  }
+
+  async recordCashPayment(payment: CashPaymentRecord): Promise<void> {
+    const data = {
+      method: 'CASH' as const,
+      status: 'PAID' as const,
+      amount: new Decimal(payment.amount),
+      amountTendered: new Decimal(payment.amountTendered),
+      changeDue: new Decimal(payment.changeDue),
+      paidAt: new Date(),
+    };
+    await prisma.payment.upsert({
+      where: { orderId: payment.orderId },
+      create: { orderId: payment.orderId, ...data },
+      update: data,
+    });
+  }
+
+  async findParticipants(orderId: string): Promise<OrderParticipants | null> {
+    return await prisma.order.findUnique({
+      where: { id: orderId },
+      select: { customerId: true, driverId: true },
+    });
   }
 
   private toDomain(row: any): Order {

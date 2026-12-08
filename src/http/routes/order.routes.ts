@@ -296,6 +296,6 @@ orderRoutes.patch(
 orderRoutes.post(
   '/:id/cancel',
   authenticateJwt,
-  requireRole('KITCHEN_OPERATOR', 'ADMIN'),
+  requireRole('KITCHEN_OPERATOR', 'DELIVERY_DRIVER', 'ADMIN'),
   asyncHandler(OrderController.cancel)
 );
